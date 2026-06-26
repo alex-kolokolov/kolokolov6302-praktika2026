@@ -79,3 +79,7 @@ func nodeAt(l *SinglyLinkedList, idx int) (*item, error) {
 	}
 	return cur, nil
 }
+
+func Size(l *SinglyLinkedList) int {
+	return l.size
+}

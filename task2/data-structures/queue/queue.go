@@ -1,49 +1,63 @@
 package queue
 
-import (
-	"errors"
-)
+import "errors"
 
 type Queue struct {
-	s         []any
-	low, high int
-	size      int
+	s         []any // слайс, в котором хранятся значения
+	low, high int   // индексы нижней и верхней границы очереди
+	size      int   // текущее количество элементов очереди
 }
 
 func NewQueue(size int) *Queue {
 	return &Queue{
-		s:    make([]any, size),
-		size: size,
+		s:    make([]any, 0, size),
+		size: 0,
 		low:  -1,
 		high: -1,
 	}
 }
 
-func Push(q *Queue, v any) error {
-	if q.low != -1 && (q.high+1)%q.size == q.low {
-		return errors.New("queue overflow")
-	}
+func Push(q *Queue, v any) {
+	q.s = append(q.s, v)
+
 	if q.low == -1 {
 		q.low = 0
 		q.high = 0
 	} else {
-		q.high = (q.high + 1) % q.size
+		q.high++
 	}
-	q.s[q.high] = v
-	return nil
+
+	q.size++
 }
 
 func Pop(q *Queue) (any, error) {
-	if q.low == -1 {
+	if q.size == 0 {
 		return nil, errors.New("queue is empty")
 	}
-	v := q.s[q.low]
-	q.s[q.low] = nil
-	if q.low == q.high {
+
+	v := q.s[0]
+	q.s[0] = nil
+	q.s = q.s[1:]
+
+	q.size--
+
+	if q.size == 0 {
 		q.low = -1
 		q.high = -1
 	} else {
-		q.low = (q.low + 1) % q.size
+		q.low = 0
+		q.high--
 	}
+
 	return v, nil
+}
+
+func Size(q *Queue) int {
+	return q.size
+}
+
+func Values(q *Queue) []any {
+	out := make([]any, q.size)
+	copy(out, q.s)
+	return out
 }
